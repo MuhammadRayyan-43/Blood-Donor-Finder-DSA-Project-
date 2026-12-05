@@ -1,0 +1,15 @@
+CITY|KP|Peshawar
+CITY|KP|Nowshera
+CITY|KP|Mardan
+CITY|KP|Swabi
+CITY|KP|Topi
+CITY|Federal|Islamabad
+CITY|Punjab|Rawalpindi
+ROAD|Peshawar|Nowshera|40
+ROAD|Nowshera|Mardan|30
+ROAD|Peshawar|Mardan|65
+ROAD|Mardan|Swabi|40
+ROAD|Swabi|Topi|20
+ROAD|Swabi|Islamabad|100
+ROAD|Topi|Islamabad|110
+ROAD|Islamabad|Rawalpindi|15

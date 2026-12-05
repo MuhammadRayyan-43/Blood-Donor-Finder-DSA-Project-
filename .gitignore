@@ -1,0 +1,9 @@
+# compiled output
+*.exe
+*.o
+*.out
+BloodDonorFinder
+
+# editor / OS files
+.vscode/
+.DS_Store
