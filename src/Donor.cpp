@@ -3,20 +3,31 @@
 #include <iostream>
 using namespace std;
 
+
 Donor::Donor() : age(0), available(true) {}
 
-// O(1)
+
+
+
 bool Donor::isEligible(Date onDate) const {
-    // TODO (Member 1)
-    return false;
+    if (!available)                                      
+        return false;
+    int daysSince = daysBetween(lastDonation, onDate);    
+    return daysSince >= ELIGIBLE_DAYS;                    
 }
 
-// O(1)
 Date Donor::nextEligibleDate() const {
-    // TODO (Member 1)
-    return lastDonation;
+    return addDays(lastDonation, ELIGIBLE_DAYS);
 }
 
 void Donor::display() const {
-    // TODO (Member 1)
+    cout << "ID:            " << id << endl;
+    cout << "Name:          " << name << endl;
+    cout << "Blood group:   " << bloodGroup << endl;
+    cout << "Age:           " << age << endl;
+    cout << "Phone:         " << phone << endl;
+    cout << "City / area:   " << city << " / " << area << endl;
+    cout << "Last donation: " << lastDonation.toString() << endl;
+    cout << "Available:     " << (available ? "Yes" : "No") << endl;
+    cout << "Donations:     " << history.totalDonations() << endl;
 }
