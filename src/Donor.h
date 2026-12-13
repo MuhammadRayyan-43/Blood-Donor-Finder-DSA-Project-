@@ -10,7 +10,7 @@ public:
     int age;
     Date lastDonation;
     bool available;
-    HistoryStack history;                     // Member 4's linked-list stack
+    HistoryStack history;               
 
     Donor();
     bool isEligible(Date onDate) const;       // available && ELIGIBLE_DAYS since last donation

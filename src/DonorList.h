@@ -2,8 +2,7 @@
 #include <string>
 #include "Donor.h"
 
-// Owner: Member 1
-// Doubly linked list holding ALL donors. The hash maps only point into it.
+
 struct DonorNode {
     Donor data;
     DonorNode* prev;
