@@ -7,8 +7,6 @@ using namespace std;
 Donor::Donor() : age(0), available(true) {}
 
 
-
-
 bool Donor::isEligible(Date onDate) const {
     if (!available)                                      
         return false;

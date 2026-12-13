@@ -3,7 +3,7 @@
 #include "Date.h"
 #include "Stacks.h"
 
-// Owner: Member 1
+
 class Donor {
 public:
     std::string id, password, name, cnic, phone, bloodGroup, city, area;
