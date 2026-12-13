@@ -2,78 +2,152 @@
 #include <iostream>
 using namespace std;
 
-// ---------- EmergencyQueue ----------
+
+static void printRequest(const Request& r) {
+    cout << "ID: " << r.requestId
+         << " | Hospital: " << r.hospitalId
+         << " | Blood: " << r.bloodGroup
+         << " | City: " << r.city
+         << " | Units: " << r.unitsReceived << "/" << r.unitsNeeded
+         << " | Status: " << r.status
+         << (r.emergency ? " | EMERGENCY" : "") << "\n";
+}
+
+
 EmergencyQueue::EmergencyQueue() : front(0), rear(-1), cnt(0) {}
 bool EmergencyQueue::isEmpty() const { return cnt == 0; }
 bool EmergencyQueue::isFull() const  { return cnt == EMERGENCY_CAPACITY; }
 
 void EmergencyQueue::enqueue(const Request& r) {
-    // TODO (Member 2)
+    if (isFull()) {
+        cout << "Emergency queue is full.\n";
+        return;
+    }
+    rear = (rear + 1) % EMERGENCY_CAPACITY;
+    arr[rear] = r;
+    cnt++;
 }
 
 Request EmergencyQueue::dequeue() {
-    // TODO (Member 2)
-    return Request();
+    if (isEmpty()) return Request();
+    Request r = arr[front];
+    front = (front + 1) % EMERGENCY_CAPACITY;
+    cnt--;
+    return r;
 }
 
 Request EmergencyQueue::peek() const {
-    // TODO (Member 2)
-    return Request();
+    if (isEmpty()) return Request();
+    return arr[front];
 }
 
 void EmergencyQueue::display() const {
-    // TODO (Member 2)
+    cout << "\n--- Emergency Queue ---\n";
+    if (isEmpty()) {
+        cout << "(empty)\n";
+        return;
+    }
+    for (int i = 0; i < cnt; i++)
+        printRequest(arr[(front + i) % EMERGENCY_CAPACITY]);
 }
 
-// ---------- NormalQueue ----------
+
 NormalQueue::NormalQueue() : front(nullptr), rear(nullptr) {}
 
 NormalQueue::~NormalQueue() {
-    // TODO (Member 2): delete every node
+    while (front != nullptr) {
+        QNode* nxt = front->next;
+        delete front;
+        front = nxt;
+    }
+    rear = nullptr;
 }
 
 bool NormalQueue::isEmpty() const { return front == nullptr; }
 
 void NormalQueue::enqueue(const Request& r) {
-    // TODO (Member 2)
+    QNode* node = new QNode{r, nullptr};
+    if (rear == nullptr) {         
+        front = rear = node;
+    } else {
+        rear->next = node;
+        rear = node;
+    }
 }
 
 Request NormalQueue::dequeue() {
-    // TODO (Member 2)
-    return Request();
+    if (isEmpty()) return Request();
+    QNode* node = front;
+    Request r = node->data;
+    front = front->next;
+    if (front == nullptr) rear = nullptr;   
+    delete node;
+    return r;
 }
 
 bool NormalQueue::cancel(int requestId) {
-    // TODO (Member 2)
+    QNode* cur = front;
+    QNode* prev = nullptr;
+    while (cur != nullptr) {
+        if (cur->data.requestId == requestId) {
+            if (prev == nullptr) front = cur->next;   
+            else prev->next = cur->next;
+            if (cur == rear) rear = prev;            
+            return true;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
     return false;
 }
 
 void NormalQueue::display() const {
-    // TODO (Member 2)
+    cout << "\n--- Normal Queue ---\n";
+    if (isEmpty()) {
+        cout << "(empty)\n";
+        return;
+    }
+    for (QNode* cur = front; cur != nullptr; cur = cur->next)
+        printRequest(cur->data);
 }
 
-// ---------- RequestManager ----------
+
 RequestManager::RequestManager() : nextId(1) {}
 
 int RequestManager::postRequest(Request r) {
-    // TODO (Member 2)
-    return -1;
+    if (r.emergency && emergency.isFull()) {
+        cout << "Emergency queue is full. Request not posted.\n";
+        return -1;
+    }
+    r.requestId = nextId++;
+    r.status = "pending";
+    if (r.emergency) emergency.enqueue(r);
+    else             normal.enqueue(r);
+    return r.requestId;
 }
 
 bool RequestManager::processNext(Request& out) {
-    // TODO (Member 2)
+    if (!emergency.isEmpty()) {
+        out = emergency.dequeue();
+        return true;
+    }
+    if (!normal.isEmpty()) {
+        out = normal.dequeue();
+        return true;
+    }
     return false;
 }
 
 bool RequestManager::cancelRequest(int requestId) {
-    // TODO (Member 2)
-    return false;
+    return normal.cancel(requestId);
 }
 
 void RequestManager::markFulfilled(Request& r) {
-    // TODO (Member 2)
+    r.status = "fulfilled";
+    r.unitsReceived = r.unitsNeeded;
 }
 
 void RequestManager::displayAll() const {
-    // TODO (Member 2)
+    emergency.display();
+    normal.display();
 }
