@@ -57,14 +57,11 @@ TNode* LocationTree::findOrAddChild(TNode* parent,const string& name) {
 }
 
 int LocationTree::countDonors(TNode* node) const {
-    if(node==nullptr)
+    if (node == nullptr)
         return 0;
-
-    int total=node->donorCount;
-
-    total+=countDonors(node->child);
-    total+=countDonors(node->sibling);
-
+    int total = node->donorCount;
+    for (TNode* c = node->child; c != nullptr; c = c->sibling)
+        total += countDonors(c);
     return total;
 }
 

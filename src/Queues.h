@@ -16,6 +16,8 @@ public:
     Request dequeue();                   // front = (front + 1) % EMERGENCY_CAPACITY
     Request peek() const;
     void display() const;
+    int size() const;
+    int copyTo(Request out[], int max) const; 
 };
 
 // Normal requests: queue with a linked list
@@ -38,6 +40,8 @@ public:
     Request dequeue();                   // last item -> rear = nullptr too
     bool cancel(int requestId);          // remove from anywhere, fix rear if last
     void display() const;
+    int size() const;
+    int copyTo(Request out[], int max) const;
 };
 
 // Ties the two queues together
@@ -52,4 +56,7 @@ public:
     bool cancelRequest(int requestId);
     void markFulfilled(Request& r);
     void displayAll() const;
+    int pendingCount() const;                        // requests in both queues
+    int getPending(Request out[], int max) const;    // emergency first, then normal
+    void restore(const Request& r); 
 };
