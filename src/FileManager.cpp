@@ -178,8 +178,34 @@ void FileManager::loadHistory(DonorHashMap& byId) {
 }
 
 void FileManager::loadRequests(RequestManager& requests) {
-    // TODO: needs RequestManager to allow restoring requests with their saved IDs
-    (void)requests;
+    ifstream in((dir+"requests.txt").c_str());
+    if(!in)
+        return;
+
+    string line;
+    string parts[8];
+
+    while(getline(in,line)) {
+        trimLine(line);
+        if(line.empty())
+            continue;
+        if(split(line,'|',parts,8)<8)
+            continue;
+
+        Request r;
+        r.requestId=atoi(parts[0].c_str());
+        r.hospitalId=parts[1];
+        r.bloodGroup=parts[2];
+        r.city=parts[3];
+        r.unitsNeeded=atoi(parts[4].c_str());
+        r.unitsReceived=atoi(parts[5].c_str());
+        r.emergency=(parts[6]=="1");
+        r.status=parts[7];
+
+        requests.restore(r);
+    }
+
+    in.close();
 }
 
 // ---------- SAVE ----------
@@ -257,8 +283,29 @@ void FileManager::saveHistory(const DonorList& list) {
 }
 
 void FileManager::saveRequests(const RequestManager& requests) {
-    // TODO: needs RequestManager to expose its queues so they can be walked
-    (void)requests;
+    ofstream out((dir+"requests.txt").c_str());
+    if(!out) {
+        cout<<"Could not save requests file"<<endl;
+        return;
+    }
+
+    int n=requests.pendingCount();
+    Request* pending=new Request[n];
+    n=requests.getPending(pending,n);
+
+    for(int i=0;i<n;i++) {
+        out<<pending[i].requestId<<"|"
+           <<pending[i].hospitalId<<"|"
+           <<pending[i].bloodGroup<<"|"
+           <<pending[i].city<<"|"
+           <<pending[i].unitsNeeded<<"|"
+           <<pending[i].unitsReceived<<"|"
+           <<(pending[i].emergency ? 1 : 0)<<"|"
+           <<pending[i].status<<endl;
+    }
+
+    delete[] pending;
+    out.close();
 }
 
 // ---------- ALL ----------

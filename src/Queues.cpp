@@ -17,6 +17,14 @@ static void printRequest(const Request& r) {
 EmergencyQueue::EmergencyQueue() : front(0), rear(-1), cnt(0) {}
 bool EmergencyQueue::isEmpty() const { return cnt == 0; }
 bool EmergencyQueue::isFull() const  { return cnt == EMERGENCY_CAPACITY; }
+int EmergencyQueue::size() const     { return cnt; }
+
+int EmergencyQueue::copyTo(Request out[], int max) const {
+    int n = 0;
+    for (int i = 0; i < cnt && n < max; i++)
+        out[n++] = arr[(front + i) % EMERGENCY_CAPACITY];
+    return n;
+}
 
 void EmergencyQueue::enqueue(const Request& r) {
     if (isFull()) {
@@ -64,6 +72,19 @@ NormalQueue::~NormalQueue() {
 }
 
 bool NormalQueue::isEmpty() const { return front == nullptr; }
+int NormalQueue::size() const {
+    int n = 0;
+    for (QNode* cur = front; cur != nullptr; cur = cur->next)
+        n++;
+    return n;
+}
+
+int NormalQueue::copyTo(Request out[], int max) const {
+    int n = 0;
+    for (QNode* cur = front; cur != nullptr && n < max; cur = cur->next)
+        out[n++] = cur->data;
+    return n;
+}
 
 void NormalQueue::enqueue(const Request& r) {
     QNode* node = new QNode{r, nullptr};
@@ -92,7 +113,8 @@ bool NormalQueue::cancel(int requestId) {
         if (cur->data.requestId == requestId) {
             if (prev == nullptr) front = cur->next;   
             else prev->next = cur->next;
-            if (cur == rear) rear = prev;            
+            if (cur == rear) rear = prev; 
+            delete cur;           
             return true;
         }
         prev = cur;
@@ -145,6 +167,23 @@ bool RequestManager::cancelRequest(int requestId) {
 void RequestManager::markFulfilled(Request& r) {
     r.status = "fulfilled";
     r.unitsReceived = r.unitsNeeded;
+}
+
+int RequestManager::pendingCount() const {
+    return emergency.size() + normal.size();
+}
+
+int RequestManager::getPending(Request out[], int max) const {
+    int n = emergency.copyTo(out, max);
+    n += normal.copyTo(out + n, max - n);
+    return n;
+}
+
+void RequestManager::restore(const Request& r) {
+    if (r.emergency) emergency.enqueue(r);
+    else             normal.enqueue(r);
+    if (r.requestId >= nextId)
+        nextId = r.requestId + 1;
 }
 
 void RequestManager::displayAll() const {
