@@ -1,0 +1,3 @@
+H-003|123|Nishtar |Islamabad|0
+H-002|123|Shaukat Khanum|Islamabad|0
+H-001|123|Shifa hospital|Peshawar|1
